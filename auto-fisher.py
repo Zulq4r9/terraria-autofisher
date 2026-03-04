@@ -4,23 +4,34 @@ import numpy as np
 import cv2
 import pygetwindow as gw
 import time
+import pygetwindow
 
-# This will find "Terraria: Journey's End" or "Terraria v1.4.4" automatically
-titles = gw.getWindowsWithTitle('Terraria')
+prev_mean = 0
 
-if titles:
-    game_win = titles[0]
-    game_win.activate()
-    print(f"Found window: {game_win.title}")
-else:
-    print("Game not found.")
-
-time.sleep(2)
-
-# Grab specific region
 with mss.mss() as sct:
-    monitor = {"top": 0, "left": 0, "width": 800, "height": 600}
-    sct_img = sct.grab(monitor)
-    img = np.array(sct_img)
-    cv2.imshow("Capture", img)
-    cv2.waitKey(0)
+    while True:
+        mouse_pos = pyautogui.position()
+        monitor = {"top": mouse_pos.y - 100,
+                   "left": mouse_pos.x - 100,
+                   "width": 200,
+                   "height": 200}
+
+        img = sct.grab(monitor)
+        img = np.array(img)
+        grey_img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        difference_mean = np.abs(np.mean(grey_img) - prev_mean)
+        prev_mean = np.mean(grey_img)
+
+        cv2.imshow("RGB", img)
+        cv2.imshow("Grey Scale", grey_img)
+
+        if difference_mean < 0.1:
+            print(difference_mean)
+            print("pull")
+        else:
+            print("no fish")
+
+        if cv2.waitKey(1) & 0xff == ord('q'):
+            break
+
+cv2.destroyAllWindows()

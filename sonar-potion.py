@@ -5,13 +5,24 @@ import cv2
 import easyocr
 import time
 import re
-# import pygetwindow as gw
-# import pytesseract
-# from PIL import Image
+import threading
 
 reader = easyocr.Reader(['en'], gpu=True)
-Target = r"Crate$"
-#Target = r'\b\w*Crate\w*\b'
+TARGET = r"Crate$"
+TARGET2 = r"Oyster$"
+TARGET3 = r"(?i)Fish$"
+
+#drink potion automaticlly
+def drinking_potion():
+    while True:
+        pyautogui.keyDown("b")
+        print("[Buffs reactivated]")
+        time.sleep(0.1)
+        pyautogui.keyUp("b")
+        time.sleep(300)
+
+thread1 = threading.Thread(target=drinking_potion)
+thread1.start()
 
 prev_mean = 0
 with mss.mss() as sct:
@@ -35,7 +46,7 @@ with mss.mss() as sct:
         if result:
             detected_text = result[0]
             print(f"Item Detected: {detected_text}")
-            if re.search(Target, detected_text) :
+            if re.search(TARGET, detected_text):
                 print("pull")
                 time.sleep(0.2)
                 # collect fish
@@ -49,7 +60,38 @@ with mss.mss() as sct:
                 pyautogui.mouseDown()
                 time.sleep(0.05)
                 pyautogui.mouseUp()
-        
+            
+            # Biome specific item, change it base on biome or comment it if not using it
+            elif re.search(TARGET2, detected_text):
+                print("pull")
+                time.sleep(0.2)
+                # collect fish
+                pyautogui.mouseDown()
+                time.sleep(0.05)
+                pyautogui.mouseUp()
+
+                time.sleep(1)
+
+                #Throw fishing bobber
+                pyautogui.mouseDown()
+                time.sleep(0.05)
+                pyautogui.mouseUp()
+            
+            elif re.search(TARGET3, detected_text):
+                print("pull")
+                time.sleep(0.2)
+                # collect fish
+                pyautogui.mouseDown()
+                time.sleep(0.05)
+                pyautogui.mouseUp()
+
+                time.sleep(1)
+
+                #Throw fishing bobber
+                pyautogui.mouseDown()
+                time.sleep(0.05)
+                pyautogui.mouseUp()
+
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
             

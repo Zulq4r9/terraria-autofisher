@@ -4,8 +4,21 @@ import numpy as np
 import cv2
 import pygetwindow as gw
 import time
+import threading
 
 prev_mean = 0
+
+def drinking_potion():
+    while True:
+        pyautogui.keyDown("b")
+        print("[Buffs reactivated]")
+        time.sleep(0.1)
+        pyautogui.keyUp("b")
+        time.sleep(300)
+
+thread1 = threading.Thread(target=drinking_potion)
+thread1.start()
+
 with mss.mss() as sct:
     while True:
         mouse_pos = pyautogui.position()
@@ -27,10 +40,10 @@ with mss.mss() as sct:
         # cv2.imshow("RGB", img)
         cv2.imshow("Grey Scale", grey_img)
 
-        if difference_mean < 0.04:
+        if difference_mean < 0.45:
             print("no fish")
         else:
-            print("pull")
+            print(difference_mean)
             time.sleep(0.2)
             # collect fish
             pyautogui.mouseDown()
